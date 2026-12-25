@@ -7,7 +7,8 @@ hl.monitor({
 
 local terminal = "kitty"
 local fileManager = "kitty -e yazi"
-local menu = "rofi -show drun"
+-- local menu = "rofi -show drun"
+local menu = "hyprlauncher"
 local browser = "app.zen_browser.zen"
 local editor = "nvim"
 
@@ -27,9 +28,9 @@ hl.config({
 
 --Cursor
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
-hl.env("HYPRCURSOR_SIZE", "32")
+hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
-hl.env("XCURSOR_SIZE", "32")
+hl.env("XCURSOR_SIZE", "24")
 
 
 hl.permission({ binary = "/usr/bin/gpu-screen-recorder", type = "screencopy", mode = "allow" })
@@ -43,7 +44,7 @@ hl.permission({ binary = "/usr/(bin|local/bin)/hyprpm", type = "plugin", mode = 
 hl.window_rule({
     match = { class = ".*" },
     float = true,
-    size = { 1280, 770 },
+    size = { 1280, 800 },
     center = true,
 })
 
@@ -153,10 +154,14 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+--[[
 hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
-
+]]
+hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slide" })
+hl.animation({ leaf = "workspacesIn", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slide" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slide" })
 hl.device({
     name = "epic-mouse-v1",
     sensitivity = -0.5,
@@ -165,7 +170,25 @@ hl.device({
 
 local mainMod = "SUPER"
 
+-- Test
+-- Abrir Zen con mis páginas
+local paginas = {
+    "https://www.quantamagazine.org",
+    "https://arstechnica.com",
+    "https://aeon.co",
+    "https://spectrum.ieee.org/",
+    "https://www.cuentos-cuanticos.com/"
+}
+
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(
+    "flatpak run app.zen_browser.zen '" .. table.concat(paginas, "' '") .. "'"
+))
+
+
+hl.bind(mainMod .. " + " .. "L", hl.dsp.window.resize({ x = 1060, y = 670})) 
+hl.bind("SUPER + L", hl.dsp.window.move({x = 130, y = 78}))
 hl.bind(mainMod .. " + " .. "8", hl.dsp.exec_cmd("kitty zsh -ic 'nv; exec zsh'"))
+hl.bind(mainMod .. " + " .. "S", hl.dsp.exec_cmd("flatpak run app.zen_browser.zen --new-window https://claude.ai/new"))
 --hl.bind(mainMod .. " + " .. "C", hl.dsp.exec_cmd("flatpak run app.zen_browser.zen --new-window https://www.southpark.lat/seasons/south-park"))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.exec_cmd("kitty zsh -ic 'bai; exec zsh'"))
 hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty zsh -ic 'hpr; exec zsh'"))
@@ -174,7 +197,7 @@ hl.bind(mainMod .. " + " .. "W", hl.dsp.window.close())
 hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + " .. "J", hl.dsp.window.resize({ x = 500, y = 350}))
 hl.bind(mainMod .. " + " .. "J", hl.dsp.window.center())
-hl.bind("SUPER + V", hl.dsp.window.resize({ x = 1280, y = 770 }))
+hl.bind("SUPER + V", hl.dsp.window.resize({ x = 1280, y = 800 }))
 hl.bind("SUPER + V", hl.dsp.window.move({ x = 0, y = 0 }))
 hl.bind("SUPER + V", hl.dsp.window.center())
 hl.bind(mainMod .. " + " .. "D", hl.dsp.exec_cmd(menu))
@@ -209,20 +232,57 @@ hl.bind("SUPER + B", hl.dsp.window.move({ x = 4, y = 40 }))
 hl.bind("SUPER + K", hl.dsp.window.move({ x = 750, y = 40 }))
 hl.bind("SUPER + SHIFT + B", hl.dsp.window.move({ x = 370, y = 40 }))
 hl.bind("F11", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind("SUPER + I", hl.dsp.exec_cmd("resources"))
 -- Record video
 hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("pkill -SIGINT wf-recorder || wf-recorder -f ~/Videos/grabacion_$(date +%Y-%m-%d_%H-%M-%s).mp4"))
--- Redimensionar solo horizontal
-hl.bind("SUPER + left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
-hl.bind("SUPER + right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
+-- Redimensionar solo horizontal (40 to 70)
+hl.bind("SUPER + left", hl.dsp.window.resize({ x = -70, y = 0, relative = true }), { repeating = true })
+hl.bind("SUPER + right", hl.dsp.window.resize({ x = 70, y = 0, relative = true }), { repeating = true })
 -- Mover ventana con el teclado
 hl.bind("SUPER + SHIFT + bracketleft",  hl.dsp.window.move({ x = -40, y = 0,  relative = true }), { repeating = true })
 hl.bind("SUPER + SHIFT + bracketright", hl.dsp.window.move({ x = 40,  y = 0,  relative = true }), { repeating = true })
 hl.bind("SUPER + SHIFT + semicolon",    hl.dsp.window.move({ x = 0,   y = -40, relative = true }), { repeating = true })
 hl.bind("SUPER + SHIFT + apostrophe",   hl.dsp.window.move({ x = 0,   y = 40,  relative = true }), { repeating = true })
 
+-- Mosaico: las 2 ventanas abiertas más recientes, mitad y mitad
+hl.bind(mainMod .. " + T", function()
+    local mon = hl.get_active_monitor()
+    local ws = hl.get_active_workspace()
+    if not mon or not ws then return end
+
+    local ventanas = {}
+    for _, w in ipairs(hl.get_windows({ workspace = ws, floating = true })) do
+        if not w.pinned and not w.hidden then
+            table.insert(ventanas, w)
+        end
+    end
+    if #ventanas < 2 then return end
+
+    -- stable_id crece con cada ventana que se abre
+    table.sort(ventanas, function(a, b)
+       return a.focus_history_id < b.focus_history_id 
+    end)
+
+    -- Área libre, descontando la barra
+    local r = mon.reserved or { top = 40, right = 0, bottom = 0, left = 0 }
+    local x = mon.x + r.left
+    local y = mon.y + r.top
+    local ancho = math.floor((mon.width / mon.scale - r.left - r.right) / 2)
+    local alto = math.floor(mon.height / mon.scale - r.top - r.bottom)
+
+    local function colocar(w, px)
+        hl.dispatch(hl.dsp.window.resize({ x = ancho, y = alto, window = w }))
+        hl.dispatch(hl.dsp.window.move({ x = px, y = y, window = w }))
+        hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = w }))
+    end
+
+    colocar(ventanas[2], x)          -- la anterior, a la izquierda
+    colocar(ventanas[1], x + ancho)  -- la más reciente, a la derecha
+end)
+
 -- Volumen de sonido
-hl.bind("F9", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 25%+"))
-hl.bind("F8", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 25%-"))
+hl.bind("F9", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
+hl.bind("F8", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
 hl.bind("F6", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
 
 -- Brillo de pantalla
@@ -272,13 +332,16 @@ hl.on("hyprland.start", function()
     --hl.exec_cmd("swaybg -i Pictures/bg/starry-skies-and-cozy-nights-ge-1920x1200.jpg")
     hl.exec_cmd("sh -c 'UPPER_LIMIT=80; LOWER_LIMIT=20; while true; do LEVEL=$(cat /sys/class/power_supply/BAT0/capacity); STATUS=$(cat /sys/class/power_supply/BAT0/status); if [ \"$LEVEL\" -ge \"$UPPER_LIMIT\" ] && [ \"$STATUS\" = \"Charging\" ]; then dunstify -u critical -i battery-full-charged \"Batería al $LEVEL%\" \"Desconecta el cargador\"; elif [ \"$LEVEL\" -le \"$LOWER_LIMIT\" ] && [ \"$STATUS\" = \"Discharging\" ]; then dunstify -u critical -i battery-caution \"Batería Baja\" \"Nivel al $LEVEL%. Conecta el cargador\"; fi; sleep 120; done'")
     hl.exec_cmd("bash -c 'while true; do bat_lvl=$(cat /sys/class/power_supply/BAT0/capacity); bat_st=$(cat /sys/class/power_supply/BAT0/status); if [ \"$bat_lvl\" -le 10 ] && [ \"$bat_st\" = \"Discharging\" ]; then notify-send -u critical \"Batería Baja\" \"Se te olvidó conectar el cargador\"; elif [ \"$bat_lvl\" -ge 90 ] && [ \"$bat_st\" = \"Charging\" ]; then notify-send -u normal \"Batería Llena\" \"Se te olvidó desconectar el cargador\"; fi; sleep 60; done'")
-    hl.exec_cmd("sleep $(( ( $(date -d \"20:00\" +%s) - $(date +%s)+ 86400 )% 86400 )) && dunstify \"Recordatorio\" \"Ya son las 8:00 PM\" -i clock")
+    hl.exec_cmd("sleep $(( ( $(date -d \"19:30\" +%s) - $(date +%s)+ 86400 )% 86400 )) && dunstify \"Recordatorio\" \"Ya son las 7:30 PM\" -i clock")
+    hl.exec_cmd("sleep $(( ( $(date -d \"20:00\" +%s) - $(date +%s)+ 86400 )% 86400 )) && dunstify \"Recordatorio\" \"Ya son las 8 PM\" -i clock")
     hl.exec_cmd("sleep $(( ( $(date -d \"20:30\" +%s) - $(date +%s)+ 86400 )% 86400 )) && dunstify \"Recordatorio\" \"Ya son las 8:30 PM\" -i clock")
+    hl.exec_cmd("sleep $(( ( $(date -d \"21:00\" +%s) - $(date +%s)+ 86400 )% 86400 )) && dunstify \"Recordatorio\" \"Ya son las 9 PM\" -i clock")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Classic'")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size 32")
-    hl.exec_cmd("sleep 5 && hyprctl setcursor Bibata-Modern-Classic 32")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size 24")
+    hl.exec_cmd("sleep 5 && hyprctl setcursor Bibata-Modern-Classic 24")
 end)
 
 hl.on("window.active", function(w)
-    hl.dispatch(hl.dsp.window.bring_to_top({ window = w }))
-end)        
+    if not w then return end
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = w }))
+end)
