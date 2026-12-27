@@ -119,6 +119,7 @@ hl.config({
     },
 })
 
+
 -- https://wiki.hypr.land/Configuring/Variables/#animations
 hl.curve("easeOutQuint", {
     type = "bezier",
@@ -162,6 +163,29 @@ hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "a
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "workspacesIn", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 5, bezier = "easeOutQuint", style = "slide" })
+-- Oscurecer ventanas inactivas
+hl.config({ decoration = { dim_inactive = true, dim_strength = 0.25 } })
+hl.animation({ leaf = "fadeDim", enabled = true, speed = 4, bezier = "easeOutQuint" })
+
+-- Ventanas minimizadas
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slidevert" })
+
+-- Rebote al mover ventanas
+hl.curve("rebote", { type = "spring", mass = 1, stiffness = 70, damping = 10 })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, spring = "rebote" })
+
+-- Borde rose-pine
+hl.config({
+    general = {
+        border_size = 1,
+        col = {
+            active_border = { colors = { "rgba(c4a7e7ff)", "rgba(eb6f92ff)" }, angle = 45 },
+            inactive_border = "rgba(26233aff)",
+        },
+    },
+})
+hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "easeInOutCubic", style = "once" })
+
 hl.device({
     name = "epic-mouse-v1",
     sensitivity = -0.5,
@@ -204,8 +228,23 @@ hl.bind(mainMod .. " + " .. "D", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + " .. "P", hl.dsp.window.pin())
 --hl.bind(mainMod .. " + " .. "A", hl.dsp.exec_cmd("firefox"))
 hl.bind(mainMod .. " + " .. "O",  hl.dsp.exec_cmd("okular"))
--- Oculatar ventanas y reaparecerlas
-hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.window.move({ workspace = "special:minimized" }))
+-- Ocultar ventanas y reaparecerlas
+-- hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.window.move({ workspace = "special:minimized" }))
+-- -- Guardar la ventana activa, o sacarla si ya está guardada
+hl.bind(mainMod .. " + SHIFT + SPACE", function()
+    local w = hl.get_active_window()
+    if not w or not w.workspace then return end
+
+    if w.workspace.special then
+        -- Está en el cajón: regresa al workspace donde estás
+        local ws = hl.get_active_workspace()
+        if not ws then return end
+        hl.dispatch(hl.dsp.window.move({ workspace = ws.id, window = w }))
+    else
+        -- Está normal: se guarda sin abrir el cajón
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))
+    end
+end)
 hl.bind(mainMod .. " + SPACE", hl.dsp.workspace.toggle_special("minimized"))
 
 hl.bind(mainMod .. " + Tab", function()
