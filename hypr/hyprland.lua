@@ -195,6 +195,55 @@ hl.device({
 local mainMod = "SUPER"
 
 -- Test
+-- Modo redimensionar con el clic izquierdo
+hl.bind(mainMod .. " + R", function()
+    hl.dispatch(hl.dsp.submap("redimensionar"))
+    hl.notification.create({ text = "Modo redimensionar: ACTIVADO", duration = 2000 })
+end)
+
+hl.define_submap("redimensionar", function()
+    local function salir()
+        hl.dispatch(hl.dsp.submap("reset"))
+        hl.notification.create({ text = "Modo redimensionar: desactivado", duration = 2000 })
+    end
+
+    -- Clic izquierdo y arrastrar: cambiar el tamaño
+    hl.bind("mouse:272", hl.dsp.window.resize(), { mouse = true })
+
+    -- Salir
+    hl.bind(mainMod .. " + R", salir)
+    hl.bind("Escape", salir)
+end)
+
+
+-- Test
+-- Modo mover ventana con el botón de apagado
+hl.bind("XF86PowerOff", function()
+    hl.dispatch(hl.dsp.submap("mover"))
+    hl.notification.create({ text = "Modo mover ventana: ACTIVADO", duration = 2000 })
+end)
+
+hl.define_submap("mover", function()
+    local function salir()
+        hl.dispatch(hl.dsp.submap("reset"))
+        hl.notification.create({ text = "Modo mover ventana: desactivado", duration = 2000 })
+    end
+
+    -- Flechas: mover la ventana activa
+    hl.bind("left",  hl.dsp.window.move({ x = -40, y = 0,   relative = true }), { repeating = true })
+    hl.bind("right", hl.dsp.window.move({ x = 40,  y = 0,   relative = true }), { repeating = true })
+    hl.bind("up",    hl.dsp.window.move({ x = 0,   y = -40, relative = true }), { repeating = true })
+    hl.bind("down",  hl.dsp.window.move({ x = 0,   y = 40,  relative = true }), { repeating = true })
+
+    -- Clic izquierdo: arrastrar sin SUPER
+    hl.bind("mouse:272", hl.dsp.window.drag(), { mouse = true })
+
+    -- Salir
+    hl.bind("XF86PowerOff", salir)
+    hl.bind("Escape", salir)
+end)
+
+-- Test
 -- Abrir Zen con mis páginas
 local paginas = {
     "https://www.quantamagazine.org",
@@ -318,6 +367,63 @@ hl.bind(mainMod .. " + T", function()
     colocar(ventanas[2], x)          -- la anterior, a la izquierda
     colocar(ventanas[1], x + ancho)  -- la más reciente, a la derecha
 end)
+
+-- Mosaico
+
+-- Mosaico de 4: área libre del monitor, descontando la barra
+local function areaLibre()
+    local mon = hl.get_active_monitor()
+    if not mon then return end
+    local r = mon.reserved or { top = 40, right = 0, bottom = 0, left = 0 }
+    return {
+        x = mon.x + r.left,
+        y = mon.y + r.top,
+        w = math.floor((mon.width / mon.scale - r.left - r.right) / 2),
+        h = math.floor((mon.height / mon.scale - r.top - r.bottom) / 2),
+    }
+end
+
+-- col y fila: 0 o 1. ancho y alto: cuántos cuartos ocupa (1 o 2)
+local function colocarEn(w, col, fila, ancho, alto)
+    local a = areaLibre()
+    if not a or not w then return end
+    hl.dispatch(hl.dsp.window.resize({ x = a.w * (ancho or 1), y = a.h * (alto or 1), window = w }))
+    hl.dispatch(hl.dsp.window.move({ x = a.x + a.w * col, y = a.y + a.h * fila, window = w }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = w }))
+end
+
+-- Enviar la ventana activa a una esquina
+hl.bind(mainMod .. " + CTRL + U", function() colocarEn(hl.get_active_window(), 0, 0) end) -- arriba izquierda
+hl.bind(mainMod .. " + CTRL + I", function() colocarEn(hl.get_active_window(), 1, 0) end) -- arriba derecha
+hl.bind(mainMod .. " + CTRL + J", function() colocarEn(hl.get_active_window(), 0, 1) end) -- abajo izquierda
+hl.bind(mainMod .. " + CTRL + K", function() colocarEn(hl.get_active_window(), 1, 1) end) -- abajo derecha
+
+-- Acomodar solas las últimas ventanas usadas (hasta 4)
+hl.bind(mainMod .. " + SHIFT + T", function()
+    local ws = hl.get_active_workspace()
+    if not ws then return end
+
+    local v = {}
+    for _, w in ipairs(hl.get_windows({ workspace = ws, floating = true })) do
+        if not w.pinned and not w.hidden then table.insert(v, w) end
+    end
+    table.sort(v, function(a, b) return a.focus_history_id < b.focus_history_id end)
+
+    if #v == 2 then
+        colocarEn(v[1], 0, 0, 1, 2)
+        colocarEn(v[2], 1, 0, 1, 2)
+    elseif #v == 3 then
+        colocarEn(v[1], 0, 0, 1, 2)
+        colocarEn(v[2], 1, 0)
+        colocarEn(v[3], 1, 1)
+    elseif #v >= 4 then
+        colocarEn(v[1], 0, 0)
+        colocarEn(v[2], 1, 0)
+        colocarEn(v[3], 0, 1)
+        colocarEn(v[4], 1, 1)
+    end
+end)
+
 
 -- Volumen de sonido
 hl.bind("F9", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"))
